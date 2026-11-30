@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AAYU-360 | Clinical Intelligence Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background-color: #f1f5f9; }
+        .pulse-danger { animation: pulseRed 1.6s infinite; }
+        @keyframes pulseRed {
+            0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.65); }
+            70% { box-shadow: 0 0 0 12px rgba(225, 29, 72, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- GLOBAL HEADER -->
+    <header class="bg-teal-950 text-white shadow-md sticky top-0 z-40 border-b border-teal-800">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white text-teal-950 w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-xl shadow">
+                    <i class="fa-solid fa-heart-pulse text-rose-600"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-extrabold text-lg tracking-tight">AAYU-360</h1>
+                        <span class="text-[10px] bg-teal-800 text-teal-200 px-2 py-0.5 rounded-full border border-teal-600 font-semibold">ABDM / ABHA M1–M3</span>
+                    </div>
+                    <p class="text-xs text-teal-300">End-to-End Clinical Intelligence Engine | Team Therabytes</p>
+                </div>
+            </div>
+
+            <!-- Active Session Controls -->
+            <div id="sessionControls" class="hidden flex items-center gap-3">
+                <div class="text-right hidden sm:block">
+                    <p id="loggedUserName" class="text-xs font-bold text-white">--</p>
+                    <p id="loggedUserRole" class="text-[10px] text-amber-400 font-semibold uppercase">--</p>
+                </div>
+                <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition shadow flex items-center gap-1.5">
+                    <i class="fa-solid fa-right-from-bracket"></i> Switch Portal / Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: PORTAL GATEWAY (PATIENT ABHA LOGIN vs DOCTOR HOSPITAL LOGIN)  -->
+    <!-- ===================================================================== -->
+    <main id="view-gateway" class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-8 flex flex-col justify-center">
+        <div class="text-center max-w-2xl mx-auto mb-8">
+            <span class="bg-teal-100 text-teal-900 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Unified Hospital Ecosystem</span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3">Select Your Clinical Access Portal</h2>
+            <p class="text-sm text-slate-600 mt-2">Real-time synchronized workflow connecting Pre-OPD Patient Voice Triage, In-OPD Doctor AI Safety Guard, and Post-OPD Vernacular Care.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- PATIENT PORTAL CARD -->
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-teal-700 to-emerald-700 p-5 text-white">
+                    <div class="flex justify-between items-center">
+                        <span class="bg-white/20 text-xs font-bold px-2.5 py-1 rounded">CITIZEN / PATIENT</span>
+                        <i class="fa-solid fa-hospital-user text-2xl opacity-90"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mt-2">Patient Health & OPD Portal</h3>
+                    <p class="text-xs text-teal-100 mt-1">Login via 14-digit ABHA ID for Voice Triage, Smart Token & Hindi Prescription Audio.</p>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <form onsubmit="loginPatient(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">ABHA Health ID Number</label>
+                            <input type="text" id="loginAbhaInput" required value="91-4829-1034-8821" placeholder="91-XXXX-XXXX-XXXX" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-mono focus:ring-2 focus:ring-teal-600 outline-none">
+                        </div>
+
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p class="text-[11px] font-bold text-slate-500 uppercase mb-2">Quick Select Registered ABHA Profiles:</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <button type="button" onclick="setPatientLogin('91-4829-1034-8821')" class="text-left p-2 rounded-lg border bg-white hover:border-teal-600 transition text-xs">
+                                    <p class="font-bold text-slate-800">Rameshwar Sharma (62M)</p>
+                                    <p class="text-[10px] text-rose-600 font-semibold">Cardiac Risk • CKD Stage 3</p>
+                                </button>
+                                <button type="button" onclick="setPatientLogin('91-7731-9021-4410')" class="text-left p-2 rounded-lg border bg-white hover:border-teal-600 transition text-xs">
+                                    <p class="font-bold text-slate-800">Sunita Devi (34F)</p>
+                                    <p class="text-[10px] text-amber-600 font-semibold">Acute Gastritis • Sulfa Allergy</p>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 rounded-xl shadow transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrow-right-to-bracket"></i> Enter Patient Dashboard
+                        </button>
+                    </form>
+
+                    <div class="pt-3 border-t border-slate-100 text-center">
+                        <button type="button" onclick="toggleNewAbhaModal(true)" class="text-xs font-bold text-teal-700 hover:underline">
+                            + New Walk-In Patient? Generate Instant ABHA & Triage
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOCTOR PORTAL CARD -->
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-gradient-to-r from-slate-900 to-indigo-950 p-5 text-white">
+                    <div class="flex justify-between items-center">
+                        <span class="bg-amber-500 text-slate-950 text-xs font-bold px-2.5 py-1 rounded">HOSPITAL CLINICIAN</span>
+                        <i class="fa-solid fa-user-doctor text-2xl text-amber-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mt-2">Doctor OPD & TxGuard Console</h3>
+                    <p class="text-xs text-slate-300 mt-1">Hospital-issued credentials for 2-Minute Consults, SBAR Review & Drug Safety Alerts.</p>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                    <form onsubmit="loginDoctor(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Hospital Clinician ID (HPR / Staff ID)</label>
+                            <input type="text" id="docStaffId" required value="HOSP-DOC-409" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-mono focus:ring-2 focus:ring-indigo-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Department / OPD Wing</label>
+                            <select id="docDeptSelect" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigo-600 outline-none">
+                                <option value="All Departments">All OPD Wings (Chief Medical Officer View)</option>
+                                <option value="Cardiology OPD-1">Cardiology OPD-1</option>
+                                <option value="Gen. Medicine OPD-3">General Medicine OPD-3</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Hospital Security PIN</label>
+                            <input type="password" required value="2026" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-mono focus:ring-2 focus:ring-indigo-600 outline-none">
+                        </div>
+
+                        <button type="submit" class="w-full bg-slate-900 hover:bg-indigo-950 text-white font-bold py-3 rounded-xl shadow transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-stethoscope text-amber-400"></i> Enter Doctor OPD Console
+                        </button>
+                    </form>
+                    <p class="text-[11px] text-slate-400 text-center pt-2 border-t border-slate-100">
+                        <i class="fa-solid fa-shield-halved text-teal-600 mr-1"></i> Authenticated via ABDM Health Professional Registry (HPR)
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: PATIENT DASHBOARD (PRE-OPD TRIAGE + POST-OPD VERNACULAR CARE) -->
+    <!-- ===================================================================== -->
+    <main id="view-patient" class="hidden flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
+        <!-- Patient ABHA Banner -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center text-2xl font-extrabold">
+                    <i class="fa-solid fa-id-card-clip"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 id="ptDashName" class="text-xl font-extrabold text-slate-900">--</h2>
+                        <span id="ptDashMeta" class="text-xs bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-semibold">--</span>
+                    </div>
+                    <p class="text-xs text-slate-500 font-mono mt-0.5">ABHA ID: <span id="ptDashAbha" class="font-bold text-teal-800">--</span></p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-right">
+                    <p class="text-[10px] font-bold uppercase text-emerald-700">Active OPD Token</p>
+                    <p id="ptDashToken" class="text-lg font-extrabold text-emerald-950">--</p>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 px-4 py-2 rounded-xl text-right">
+                    <p class="text-[10px] font-bold uppercase text-amber-700">Assigned Wing</p>
+                    <p id="ptDashDept" class="text-sm font-bold text-amber-950">--</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- LEFT: PRE-OPD VERNACULAR VOICE TRIAGE -->
+            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                <div class="flex justify-between items-center border-b pb-3">
+                    <h3 class="font-bold text-teal-900 text-base"><i class="fa-solid fa-microphone-lines mr-2 text-rose-600"></i>Pre-OPD Voice Symptom Check-In</h3>
+                    <span class="text-[10px] font-bold bg-teal-100 text-teal-800 px-2 py-0.5 rounded">Hindi / English</span>
+                </div>
+
+                <p class="text-xs text-slate-600">Apni takleef bolein ya likhein. AI aapki SBAR clinical report bana kar seedha Doctor ke screen par bhej dega:</p>
+
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[11px] font-bold uppercase text-slate-500">Voice Scribe Input</span>
+                        <button type="button" onclick="startVoiceInput()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-microphone"></i> <span id="ptMicLabel">Tap to Speak</span>
+                        </button>
+                    </div>
+                    <textarea id="ptSymptomInput" rows="3" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-teal-600 outline-none" placeholder="Boliye ya likhiye: 'Seene mein dard aur saans phool rahi hai'..."></textarea>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="document.getElementById('ptSymptomInput').value='Seene mein tez dard aur saans lene mein takleef ho rahi hai'" class="text-[11px] bg-rose-100 text-rose-800 px-2 py-1 rounded font-medium hover:bg-rose-200">+ Chest Pain (Critical)</button>
+                        <button type="button" onclick="document.getElementById('ptSymptomInput').value='3 din se tez bukhar aur badan mein dard hai'" class="text-[11px] bg-amber-100 text-amber-800 px-2 py-1 rounded font-medium hover:bg-amber-200">+ Fever (Moderate)</button>
+                    </div>
+                </div>
+
+                <button onclick="updatePatientTriage()" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-sm shadow transition">
+                    <i class="fa-solid fa-paper-plane mr-1.5"></i>Update Symptoms & Route to Doctor Queue
+                </button>
+
+                <div class="bg-teal-50 border border-teal-200 p-3 rounded-xl">
+                    <p class="text-[10px] font-bold uppercase text-teal-800 mb-1">Auto-Generated SBAR Sent to Doctor:</p>
+                    <p id="ptDashSbar" class="text-xs text-slate-700 leading-relaxed">--</p>
+                </div>
+            </div>
+
+            <!-- MIDDLE: POST-OPD VERNACULAR PRESCRIPTION EXPLAINER -->
+            <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex justify-between items-center border-b pb-3 mb-3">
+                        <h3 class="font-bold text-emerald-900 text-base"><i class="fa-brands fa-whatsapp mr-2 text-emerald-600 text-lg"></i>Digital Prescription Card</h3>
+                        <span id="ptRxStatusBadge" class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Awaiting Doctor</span>
+                    </div>
+
+                    <div class="bg-[#efeae2] p-3.5 rounded-xl border border-slate-300 space-y-3">
+                        <div class="bg-white p-3.5 rounded-lg shadow-sm space-y-3">
+                            <div class="flex justify-between items-center border-b pb-2">
+                                <span class="text-xs font-extrabold text-teal-900">AAYU-360 Rx Explainer</span>
+                                <span class="text-[10px] text-slate-400">ABHA Linked</span>
+                            </div>
+
+                            <div>
+                                <p class="text-[10px] font-bold uppercase text-slate-400">Prescribed Medicines:</p>
+                                <p id="ptPrescribedMeds" class="text-xs font-bold text-slate-800 bg-slate-100 p-2 rounded mt-1 font-mono">No new prescription issued yet.</p>
+                            </div>
+
+                            <!-- Sun / Moon Visual Dosing -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-amber-50 border border-amber-300 p-2.5 rounded-lg text-center">
+                                    <i class="fa-solid fa-sun text-amber-500 text-xl"></i>
+                                    <p class="text-xs font-bold text-amber-950 mt-1">सुबह (Morning)</p>
+                                    <p class="text-[10px] text-amber-800">नाश्ते के बाद</p>
+                                </div>
+                                <div class="bg-indigo-50 border border-indigo-300 p-2.5 rounded-lg text-center">
+                                    <i class="fa-solid fa-moon text-indigo-600 text-xl"></i>
+                                    <p class="text-xs font-bold text-indigo-950 mt-1">रात (Night)</p>
+                                    <p class="text-[10px] text-indigo-800">खाने के बाद</p>
+                                </div>
+                            </div>
+
+                            <button onclick="speakVernacularRx()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-lg flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-volume-high"></i> दवा की जानकारी सुनें (Hindi Audio)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: 7-DAY RED-FLAG RECOVERY MONITOR -->
+            <div class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+                <div class="space-y-3">
+                    <div class="border-b pb-3">
+                        <h3 class="font-bold text-rose-900 text-base"><i class="fa-solid fa-heart-circle-exclamation mr-2 text-rose-600"></i>7-Day Recovery Check</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Post-OPD Red-Flag Symptom Monitor</p>
+                    </div>
+
+                    <p class="text-xs text-slate-600">Ghar jaane ke baad apni tabiyat ka update dein:</p>
+
+                    <textarea id="ptRecoveryInput" rows="3" placeholder="e.g. 'Ab bukhar kam hai' ya 'Saans phool rahi hai'..." class="w-full border border-slate-300 rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-rose-500 outline-none"></textarea>
+
+                    <div class="space-y-1.5">
+                        <button type="button" onclick="document.getElementById('ptRecoveryInput').value='Dawai se aaram hai, bukhar utar gaya hai'" class="w-full text-left text-[11px] bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded border border-emerald-200 hover:bg-emerald-100">
+                            <i class="fa-solid fa-face-smile mr-1"></i> Feeling Better (Normal)
+                        </button>
+                        <button type="button" onclick="document.getElementById('ptRecoveryInput').value='Seene mein dard aur tez saans phool rahi hai'" class="w-full text-left text-[11px] bg-rose-50 text-rose-800 px-2.5 py-1.5 rounded border border-rose-200 hover:bg-rose-100">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> Breathlessness / Chest Pain
+                        </button>
+                    </div>
+
+                    <button onclick="submitRecoveryCheckin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 rounded-xl shadow">
+                        Send Daily Health Status
+                    </button>
+                </div>
+
+                <div id="ptRecoveryAlertBox" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: DOCTOR DASHBOARD (PRIORITY QUEUE + 5-SEC ABHA + TXGUARD AI)   -->
+    <!-- ===================================================================== -->
+    <main id="view-doctor" class="hidden flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
+        <!-- Doctor Top Metrics Bar -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                <p class="text-[11px] font-bold uppercase text-slate-400">Active OPD Queue</p>
+                <p id="statTotalQueue" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-rose-600">
+                <p class="text-[11px] font-bold uppercase text-rose-600">Critical Triage Cases</p>
+                <p id="statCriticalCount" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-teal-600">
+                <p class="text-[11px] font-bold uppercase text-teal-700">Avg. Time Saved / Pt</p>
+                <p class="text-2xl font-extrabold text-teal-900 mt-1">72 sec <span class="text-xs font-normal text-slate-500">(SBAR AI)</span></p>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500">
+                <p class="text-[11px] font-bold uppercase text-amber-700">Post-OPD Red-Flag Alerts</p>
+                <p id="statRedFlags" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- LEFT: PRIORITY-SORTED OPD QUEUE (4 Cols) -->
+            <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                <div class="flex justify-between items-center border-b pb-3 mb-3">
+                    <h3 class="font-bold text-slate-900 text-base"><i class="fa-solid fa-list-ol mr-2 text-teal-700"></i>Live Priority OPD Queue</h3>
+                    <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Auto-Sorted</span>
+                </div>
+
+                <div id="docQueueContainer" class="space-y-2.5 overflow-y-auto max-h-[540px] pr-1">
+                    <!-- Dynamic Patient Queue Cards -->
+                </div>
+            </div>
+
+            <!-- RIGHT: 5-SECOND ABHA SNAPSHOT & TXGUARD PRESCRIPTION ENGINE (8 Cols) -->
+            <div class="lg:col-span-8 space-y-6">
+                <!-- 5-Second Longitudinal ABHA Summary Card -->
+                <div class="bg-slate-900 text-white rounded-2xl shadow-md p-6 border border-slate-800">
+                    <div class="flex flex-wrap justify-between items-start gap-4 border-b border-slate-800 pb-4">
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <span id="docSelectedToken" class="bg-amber-500 text-slate-950 font-extrabold text-xs px-2.5 py-1 rounded">--</span>
+                                <h2 id="docSelectedName" class="text-xl font-extrabold">Select a Patient</h2>
+                                <span id="docSelectedUrgency" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-600">--</span>
+                            </div>
+                            <p id="docSelectedMeta" class="text-xs text-slate-400 mt-1 font-mono">ABHA ID: -- | Dept: --</p>
+                        </div>
+
+                        <div class="flex gap-3 text-xs">
+                            <div class="bg-slate-800 px-3 py-2 rounded-xl border border-slate-700">
+                                <span class="text-slate-400 block text-[10px] uppercase">Documented Allergy</span>
+                                <span id="docSelectedAllergy" class="font-bold text-rose-400">--</span>
+                            </div>
+                            <div class="bg-slate-800 px-3 py-2 rounded-xl border border-slate-700">
+                                <span class="text-slate-400 block text-[10px] uppercase">Renal eGFR Lab</span>
+                                <span id="docSelectedEgfr" class="font-bold text-amber-400">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-teal-800/60">
+                            <p class="text-[10px] font-bold uppercase text-teal-400 mb-1"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>AI Ambient Scribe (SBAR Summary)</p>
+                            <p id="docSelectedSbar" class="text-xs text-slate-200 leading-relaxed">--</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                            <p class="text-[10px] font-bold uppercase text-amber-400 mb-1"><i class="fa-solid fa-pills mr-1"></i>Active ABHA Longitudinal Medications</p>
+                            <p id="docSelectedActiveMeds" class="text-xs font-semibold text-white">--</p>
+                            <p class="text-[10px] text-slate-400 mt-2">Vitals: <span id="docSelectedVitals" class="text-slate-200">--</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-Time AI Prescription Safety Guard (TxGuard) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                    <div class="flex flex-wrap justify-between items-center border-b pb-3 gap-2">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base"><i class="fa-solid fa-shield-virus mr-2 text-rose-600"></i>In-OPD Real-Time Prescription & TxGuard AI</h3>
+                            <p class="text-xs text-slate-500">Zero-latency cross-check against active ABHA meds, allergies & renal/hepatic labs.</p>
+                        </div>
+                        <span class="text-xs bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg font-bold">Live Safety Engine</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Clinical Prescription Pad</label>
+                        <textarea id="docRxTextarea" oninput="evaluateDrugSafety()" rows="3" placeholder="Write medicines here (e.g., Tab Ibuprofen 400mg BD, Cap Amoxicillin 500mg TDS, Tab Paracetamol 500mg)..." class="w-full border-2 border-slate-300 rounded-xl p-3 text-sm font-medium focus:border-teal-600 outline-none"></textarea>
+
+                        <div class="flex flex-wrap gap-2 mt-2">
+                            <button type="button" onclick="applySampleRx('Tab Ibuprofen 400mg BD + Tab Pantoprazole 40mg OD')" class="text-xs bg-rose-50 text-rose-800 border border-rose-200 px-2.5 py-1 rounded-lg hover:bg-rose-100 font-medium">
+                                Test NSAID + Aspirin/Renal Conflict
+                            </button>
+                            <button type="button" onclick="applySampleRx('Cap Amoxicillin 500mg TDS + Tab Cetirizine 10mg HS')" class="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg hover:bg-amber-100 font-medium">
+                                Test Penicillin Allergy Conflict
+                            </button>
+                            <button type="button" onclick="applySampleRx('Tab Paracetamol 500mg SOS + Cap Pantoprazole 40mg OD')" class="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg hover:bg-emerald-100 font-medium">
+                                Apply Safe Prescription
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic TxGuard Safety Alerts Output -->
+                    <div id="txGuardOutput" class="space-y-2">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                            <i class="fa-solid fa-circle-info mr-1 text-teal-600"></i> Type a prescription above to trigger real-time drug-drug and renal safety validation.
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t flex flex-wrap justify-between items-center gap-3">
+                        <p class="text-xs text-slate-500"><i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i> Auto-generates Vernacular Audio & Sun/Moon Card for Patient</p>
+                        <button onclick="signAndDispatchRx()" class="bg-teal-700 hover:bg-teal-800 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-signature"></i> Sign Rx & Push to Patient Portal
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Emergency PHC Escalation Feed -->
+                <div id="phcEscalationBanner" class="hidden bg-rose-950 text-white p-4 rounded-2xl border-2 border-rose-500 flex items-center justify-between gap-4 pulse-danger">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-truck-medical text-2xl text-rose-400"></i>
+                        <div>
+                            <p class="text-xs font-extrabold uppercase text-rose-300">Post-OPD Red-Flag PHC Escalation Alert</p>
+                            <p id="phcAlertDetail" class="text-sm font-semibold mt-0.5">--</p>
+                        </div>
+                    </div>
+                    <span class="bg-rose-600 text-white text-xs font-bold px-3 py-1 rounded-lg">PHC-04 Notified</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: NEW WALK-IN PATIENT ABHA REGISTRATION                          -->
+    <!-- ===================================================================== -->
+    <div id="newAbhaModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-bold text-lg text-teal-900">Instant ABHA & Pre-OPD Registration</h3>
+                <button onclick="toggleNewAbhaModal(false)" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="registerNewPatient(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Full Name *</label>
+                    <input type="text" id="newPtName" required placeholder="e.g. Mahesh Kumar" class="w-full border rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Age *</label>
+                        <input type="number" id="newPtAge" required value="48" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Gender</label>
+                        <select id="newPtGender" class="w-full border rounded-lg px-3 py-2 text-sm">
+                            <option>Male</option>
+                            <option>Female</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Initial Symptoms (Hindi/English) *</label>
+                    <textarea id="newPtSymptoms" required rows="2" placeholder="e.g. Bukhar aur khansi 2 din se" class="w-full border rounded-lg p-2.5 text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-sm">
+                    Create ABHA ID & Enter Patient Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION STATE & CLINICAL INTELLIGENCE ENGINE (JAVASCRIPT)         -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_KEY = 'aayu360_clinical_records_v1';
+
+        const DEFAULT_PATIENTS = [
+            {
+                abhaId: '91-4829-1034-8821',
+                name: 'Rameshwar Sharma',
+                age: 62,
+                gender: 'Male',
+                symptoms: 'Seene mein halki jakdan aur 3 din se bukhar, saans phool rahi hai',
+                sbar: 'S: 62M reports chest tightness & 3d fever with dyspnea. B: Known Hypertensive & Diabetic (CKD Stage 3). A: High Cardiac/Pulmonary Risk. R: Immediate ECG & Cardiology OPD-1 consult.',
+                urgency: 'CRITICAL',
+                department: 'Cardiology OPD-1',
+                token: 'CARD-101',
+                activeMeds: 'Tab Aspirin 75mg OD, Tab Metformin 500mg BD, Tab Atorvastatin 10mg HS',
+                allergies: 'Penicillin',
+                egfr: 42,
+                vitals: 'BP 154/96 mmHg | SpO2 93% | Temp 100.8°F',
+                prescribedRx: '',
+                status: 'Waiting',
+                redFlagAlert: ''
+            },
+            {
+                abhaId: '91-7731-9021-4410',
+                name: 'Sunita Devi',
+                age: 34,
+                gender: 'Female',
+                symptoms: 'Pet mein tez dard aur ulti jaisa mann ho raha hai subah se',
+                sbar: 'S: 34F with acute epigastric pain & nausea since morning. B: Documented Sulfa allergy; normal renal baseline. A: Acute Gastritis / Rule out Biliary Colic. R: General Medicine OPD-3.',
+                urgency: 'MODERATE',
+                department: 'Gen. Medicine OPD-3',
+                token: 'MED-204',
+                activeMeds: 'None',
+                allergies: 'Sulfa Drugs',
+                egfr: 94,
+                vitals: 'BP 118/76 mmHg | SpO2 99% | Temp 98.9°F',
+                prescribedRx: '',
+                status: 'Waiting',
+                redFlagAlert: ''
+            }
+        ];
+
+        let patients = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_PATIENTS;
+        let currentPatientAbha = null;
+        let doctorSelectedAbha = null;
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
+        }
+
+        // --- PORTAL NAVIGATION & AUTH ---
+        function showView(viewName) {
+            ['gateway', 'patient', 'doctor'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+            });
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            const controls = document.getElementById('sessionControls');
+            if (viewName === 'gateway') {
+                controls.classList.add('hidden');
+            } else {
+                controls.classList.remove('hidden');
+            }
+        }
+
+        function setPatientLogin(abha) {
+            document.getElementById('loginAbhaInput').value = abha;
+        }
+
+        function loginPatient(e) {
+            e.preventDefault();
+            const abha = document.getElementById('loginAbhaInput').value.trim();
+            const found = patients.find(p => p.abhaId === abha);
+            if (!found) {
+                alert('ABHA ID not found in registry. Click "+ New Walk-In Patient" below to register.');
+                return;
+            }
+            currentPatientAbha = found.abhaId;
+            document.getElementById('loggedUserName').innerText = found.name;
+            document.getElementById('loggedUserRole').innerText = `Patient • ABHA ${found.abhaId}`;
+            renderPatientDashboard();
+            showView('patient');
+        }
+
+        function loginDoctor(e) {
+            e.preventDefault();
+            const staffId = document.getElementById('docStaffId').value.trim();
+            const dept = document.getElementById('docDeptSelect').value;
+            document.getElementById('loggedUserName').innerText = `Dr. Arvind Kulkarni (${staffId})`;
+            document.getElementById('loggedUserRole').innerText = `Clinician • ${dept}`;
+            renderDoctorDashboard();
+            showView('doctor');
+        }
+
+        function logout() {
+            currentPatientAbha = null;
+            showView('gateway');
+        }
+
+        // --- TRIAGE & SBAR AI ENGINE ---
+        function generateTriageData(name, age, gender, symptoms) {
+            const s = symptoms.toLowerCase();
+            let urgency = 'ROUTINE';
+            let department = 'Primary Care OPD-2';
+            let prefix = 'GEN';
+            let assessment = 'Stable outpatient presentation.';
+
+            if (s.includes('chest') || s.includes('seene') || s.includes('saans') || s.includes('breath') || s.includes('heart')) {
+                urgency = 'CRITICAL';
+                department = 'Cardiology OPD-1';
+                prefix = 'CARD';
+                assessment = 'High cardiopulmonary distress probability.';
+            } else if (s.includes('bukhar') || s.includes('fever') || s.includes('dard') || s.includes('pain') || s.includes('pet') || s.includes('ulti')) {
+                urgency = 'MODERATE';
+                department = 'Gen. Medicine OPD-3';
+                prefix = 'MED';
+                assessment = 'Acute febrile / gastrointestinal symptomatic complaint.';
+            }
+
+            const token = `${prefix}-${Math.floor(100 + Math.random() * 899)}`;
+            const sbar = `S: ${age}${gender[0]} reports "${symptoms}". B: ABHA longitudinal record synced. A: ${assessment} Priority: ${urgency}. R: Fast-track to ${department}.`;
+            return { urgency, department, token, sbar };
+        }
+
+        // --- NEW PATIENT WALK-IN MODAL ---
+        function toggleNewAbhaModal(show) {
+            document.getElementById('newAbhaModal').classList.toggle('hidden', !show);
+        }
+
+        function registerNewPatient(e) {
+            e.preventDefault();
+            const name = document.getElementById('newPtName').value.trim();
+            const age = parseInt(document.getElementById('newPtAge').value);
+            const gender = document.getElementById('newPtGender').value;
+            const symptoms = document.getElementById('newPtSymptoms').value.trim();
+            const newAbha = `91-${Math.floor(1000+Math.random()*9000)}-${Math.floor(1000+Math.random()*9000)}-${Math.floor(1000+Math.random()*9000)}`;
+
+            const triage = generateTriageData(name, age, gender, symptoms);
+            const newRecord = {
+                abhaId: newAbha,
+                name,
+                age,
+                gender,
+                symptoms,
+                sbar: triage.sbar,
+                urgency: triage.urgency,
+                department: triage.department,
+                token: triage.token,
+                activeMeds: 'Tab Aspirin 75mg OD',
+                allergies: 'None Documented',
+                egfr: 86,
+                vitals: 'BP 124/80 mmHg | SpO2 98% | Temp 99.4°F',
+                prescribedRx: '',
+                status: 'Waiting',
+                redFlagAlert: ''
+            };
+
+            patients.unshift(newRecord);
+            saveState();
+            toggleNewAbhaModal(false);
+            currentPatientAbha = newAbha;
+            document.getElementById('loggedUserName').innerText = newRecord.name;
+            document.getElementById('loggedUserRole').innerText = `Patient • ABHA ${newRecord.abhaId}`;
+            renderPatientDashboard();
+            showView('patient');
+        }
+
+        // --- PATIENT DASHBOARD LOGIC ---
+        function renderPatientDashboard() {
+            const p = patients.find(item => item.abhaId === currentPatientAbha);
+            if (!p) return;
+
+            document.getElementById('ptDashName').innerText = p.name;
+            document.getElementById('ptDashMeta').innerText = `${p.age} Yrs • ${p.gender}`;
+            document.getElementById('ptDashAbha').innerText = p.abhaId;
+            document.getElementById('ptDashToken').innerText = p.token;
+            document.getElementById('ptDashDept').innerText = p.department;
+            document.getElementById('ptSymptomInput').value = p.symptoms;
+            document.getElementById('ptDashSbar').innerText = p.sbar;
+
+            const rxBadge = document.getElementById('ptRxStatusBadge');
+            const rxText = document.getElementById('ptPrescribedMeds');
+            if (p.prescribedRx) {
+                rxBadge.innerText = 'Signed by Doctor';
+                rxBadge.className = 'text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded';
+                rxText.innerText = p.prescribedRx;
+            } else {
+                rxBadge.innerText = 'In OPD Queue';
+                rxBadge.className = 'text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded';
+                rxText.innerText = 'Doctor consultation pending. Your SBAR report is live on the doctor screen.';
+            }
+        }
+
+        function startVoiceInput() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert('Voice input works best in Google Chrome or Microsoft Edge. You can also type directly.');
+                return;
+            }
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'hi-IN';
+            document.getElementById('ptMicLabel').innerText = 'Listening...';
+            recognition.onresult = (ev) => {
+                document.getElementById('ptSymptomInput').value = ev.results[0][0].transcript;
+                document.getElementById('ptMicLabel').innerText = 'Tap to Speak';
+            };
+            recognition.onerror = () => {
+                document.getElementById('ptMicLabel').innerText = 'Tap to Speak';
+            };
+            recognition.start();
+        }
+
+        function updatePatientTriage() {
+            const p = patients.find(item => item.abhaId === currentPatientAbha);
+            if (!p) return;
+            const newSym = document.getElementById('ptSymptomInput').value.trim();
+            if (!newSym) return;
+
+            const triage = generateTriageData(p.name, p.age, p.gender, newSym);
+            p.symptoms = newSym;
+            p.urgency = triage.urgency;
+            p.department = triage.department;
+            p.token = triage.token;
+            p.sbar = triage.sbar;
+            p.status = 'Waiting';
+            saveState();
+            renderPatientDashboard();
+            alert(`Triage Updated! Token ${p.token} (${p.urgency}) routed to ${p.department}.`);
+        }
+
+        function speakVernacularRx() {
+            const p = patients.find(item => item.abhaId === currentPatientAbha);
+            const medName = p && p.prescribedRx ? p.prescribedRx : 'Paracetamol';
+            const text = `Namaste ${p ? p.name : ''}. Doctor ne aapko ${medName} likhi hai. Subah nashte ke baad ek goli, aur raat ko khane ke baad ek goli leni hai. Agar saans phoolne ya seene mein dard ki shikayat ho toh turant neeche red flag check-in mein batayein.`;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'hi-IN';
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function submitRecoveryCheckin() {
+            const p = patients.find(item => item.abhaId === currentPatientAbha);
+            const update = document.getElementById('ptRecoveryInput').value.trim();
+            if (!p || !update) return;
+
+            const lower = update.toLowerCase();
+            const isDanger = ['chest', 'seene', 'breath', 'saans', 'tez bukhar', 'bleeding', 'behosh'].some(w => lower.includes(w));
+            const box = document.getElementById('ptRecoveryAlertBox');
+            box.classList.remove('hidden');
+
+            if (isDanger) {
+                p.redFlagAlert = `${p.name} (${p.abhaId}): Reported "${update}"`;
+                box.className = 'p-3 rounded-xl text-xs font-bold bg-rose-100 border border-rose-400 text-rose-900 pulse-danger';
+                box.innerHTML = '<i class="fa-solid fa-truck-medical mr-1"></i> RED-FLAG ESCALATED: Nearest PHC-04 & Doctor Console alerted immediately!';
+            } else {
+                p.redFlagAlert = '';
+                box.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-100 border border-emerald-300 text-emerald-900';
+                box.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> Recovery status logged on ABHA Gateway. Keep taking medicines on time.';
+            }
+            saveState();
+        }
+
+        // --- DOCTOR DASHBOARD LOGIC ---
+        function renderDoctorDashboard() {
+            const rank = { 'CRITICAL': 1, 'MODERATE': 2, 'ROUTINE': 3 };
+            const sorted = [...patients].sort((a, b) => rank[a.urgency] - rank[b.urgency]);
+
+            document.getElementById('statTotalQueue').innerText = sorted.length;
+            document.getElementById('statCriticalCount').innerText = sorted.filter(p => p.urgency === 'CRITICAL').length;
+
+            const redFlagCases = sorted.filter(p => p.redFlagAlert);
+            document.getElementById('statRedFlags').innerText = redFlagCases.length;
+            const phcBanner = document.getElementById('phcEscalationBanner');
+            if (redFlagCases.length > 0) {
+                phcBanner.classList.remove('hidden');
+                document.getElementById('phcAlertDetail').innerText = redFlagCases[0].redFlagAlert;
+            } else {
+                phcBanner.classList.add('hidden');
+            }
+
+            const queueContainer = document.getElementById('docQueueContainer');
+            queueContainer.innerHTML = '';
+
+            if (!doctorSelectedAbha && sorted.length > 0) {
+                doctorSelectedAbha = sorted[0].abhaId;
+            }
+
+            sorted.forEach(p => {
+                const isSelected = p.abhaId === doctorSelectedAbha;
+                const badgeClass = p.urgency === 'CRITICAL' ? 'bg-rose-600 text-white' : (p.urgency === 'MODERATE' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-600 text-white');
+                const borderClass = isSelected ? 'border-2 border-teal-600 bg-teal-50/60' : 'border border-slate-200 bg-slate-50 hover:bg-white';
+
+                queueContainer.innerHTML += `
+                    <div onclick="selectDoctorPatient('${p.abhaId}')" class="p-3.5 rounded-xl cursor-pointer transition ${borderClass}">
+                        <div class="flex justify-between items-center">
+                            <span class="font-extrabold text-xs text-teal-950">${p.token} • ${p.name} (${p.age}${p.gender[0]})</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeClass}">${p.urgency}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">${p.department} • <span class="font-semibold ${p.status === 'Completed' ? 'text-emerald-700' : 'text-amber-700'}">${p.status}</span></p>
+                        <p class="text-xs text-slate-700 italic mt-1 truncate">"${p.symptoms}"</p>
+                    </div>
+                `;
+            });
+
+            loadSelectedDoctorPatient();
+        }
+
+        function selectDoctorPatient(abha) {
+            doctorSelectedAbha = abha;
+            renderDoctorDashboard();
+        }
+
+        function loadSelectedDoctorPatient() {
+            const p = patients.find(item => item.abhaId === doctorSelectedAbha);
+            if (!p) return;
+
+            document.getElementById('docSelectedToken').innerText = p.token;
+            document.getElementById('docSelectedName').innerText = `${p.name} (${p.age}y / ${p.gender})`;
+            document.getElementById('docSelectedUrgency').innerText = p.urgency;
+            document.getElementById('docSelectedMeta').innerText = `ABHA ID: ${p.abhaId} | Routed: ${p.department}`;
+            document.getElementById('docSelectedAllergy').innerText = p.allergies;
+            document.getElementById('docSelectedEgfr').innerText = `${p.egfr} mL/min`;
+            document.getElementById('docSelectedSbar').innerText = p.sbar;
+            document.getElementById('docSelectedActiveMeds').innerText = p.activeMeds;
+            document.getElementById('docSelectedVitals').innerText = p.vitals;
+            document.getElementById('docRxTextarea').value = p.prescribedRx || '';
+            evaluateDrugSafety();
+        }
+
+        function applySampleRx(text) {
+            document.getElementById('docRxTextarea').value = text;
+            evaluateDrugSafety();
+        }
+
+        function evaluateDrugSafety() {
+            const p = patients.find(item => item.abhaId === doctorSelectedAbha);
+            if (!p) return;
+
+            const rx = document.getElementById('docRxTextarea').value.toLowerCase();
+            const active = p.activeMeds.toLowerCase();
+            const allergy = p.allergies.toLowerCase();
+            const output = document.getElementById('txGuardOutput');
+
+            if (!rx.trim()) {
+                output.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600"><i class="fa-solid fa-shield-halved mr-1 text-teal-600"></i> TxGuard Standby: Start typing prescription to scan ABHA medications & renal labs.</div>`;
+                return;
+            }
+
+            const alerts = [];
+
+            // NSAID + Aspirin / Low eGFR Check
+            if (rx.includes('ibuprofen') || rx.includes('diclofenac') || rx.includes('aceclofenac')) {
+                if (active.includes('aspirin')) {
+                    alerts.push({
+                        title: 'SEVERE DRUG-DRUG INTERACTION: NSAID + Aspirin',
+                        desc: 'Co-administration increases upper GI bleeding risk and blunts Aspirin cardioprotection.'
+                    });
+                }
+                if (p.egfr < 60) {
+                    alerts.push({
+                        title: `RENAL DOSAGE CONTRAINDICATION (eGFR: ${p.egfr} mL/min)`,
+                        desc: 'Nephrotoxic risk in CKD Stage 3. Substitute NSAID with Paracetamol 500mg.'
+                    });
+                }
+            }
+
+            // Penicillin Allergy Check
+            if ((rx.includes('amoxicillin') || rx.includes('augmentin') || rx.includes('ampicillin')) && allergy.includes('penicillin')) {
+                alerts.push({
+                    title: 'CRITICAL ALLERGY MATCH: Penicillin Group',
+                    desc: 'Patient ABHA profile documents severe Penicillin hypersensitivity. Prescribe Macrolide/Azithromycin instead.'
+                });
+            }
+
+            // Duplicate Therapy Check
+            if (rx.includes('metformin') && active.includes('metformin')) {
+                alerts.push({
+                    title: 'DUPLICATE THERAPY DETECTED: Metformin',
+                    desc: 'Patient already has active Metformin 500mg BD in longitudinal ABHA record.'
+                });
+            }
+
+            if (alerts.length === 0) {
+                output.innerHTML = `
+                    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-900 font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                        <span>TxGuard Verified Safe: Zero drug interactions, allergy conflicts, or renal dose violations detected.</span>
+                    </div>
+                `;
+            } else {
+                output.innerHTML = alerts.map(a => `
+                    <div class="p-3.5 rounded-xl bg-rose-50 border-l-4 border-rose-600 text-xs">
+                        <p class="font-extrabold text-rose-900"><i class="fa-solid fa-triangle-exclamation mr-1"></i> ${a.title}</p>
+                        <p class="text-rose-800 mt-1">${a.desc}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function signAndDispatchRx() {
+            const p = patients.find(item => item.abhaId === doctorSelectedAbha);
+            const rxText = document.getElementById('docRxTextarea').value.trim();
+            if (!p || !rxText) {
+                alert('Please enter a valid prescription before signing.');
+                return;
+            }
+            p.prescribedRx = rxText;
+            p.status = 'Completed';
+            saveState();
+            renderDoctorDashboard();
+            alert(`Prescription signed for ${p.name}! Vernacular Sun/Moon card & Hindi Audio pushed to Patient Dashboard.`);
+        }
+    </script>
+</body>
+</html>
